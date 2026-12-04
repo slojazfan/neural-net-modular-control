@@ -4,10 +4,12 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\graphicspath{{figures/}}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\def\UrlBreaks{\do\/\do-}
 \usepackage{caption}
 
 \definecolor{primary}{RGB}{31,78,121}
@@ -16,8 +18,8 @@
   linkcolor=primary,
   citecolor=primary,
   urlcolor=primary,
-  pdftitle={Neural Net Goal Panels: Unsupervised Part Discovery and Zero-Forgetting Discrete Retargeting},
-  pdfauthor={neural-net-goal-panels contributors}
+  pdftitle={Neural Net Modular Control: Unsupervised Part Discovery, Discrete Goal Panels, and Router-Gated Mode Switching},
+  pdfauthor={neural-net-modular-control contributors}
 }
 
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
@@ -31,15 +33,15 @@
   }\vspace{4pt}%
 }
 
-\title{\vspace{-12mm}\textbf{Neural Net Goal Panels: Unsupervised Part Discovery and\\Zero-Forgetting Discrete Retargeting Across Grids, Transformers, and 8B LLMs}}
-\author{neural-net-goal-panels contributors}
-\date{November 30, 2026}
+\title{\vspace{-12mm}\textbf{Neural Net Modular Control: Unsupervised Part Discovery,\\Discrete Goal Panels, and Router-Gated Mode Switching}}
+\author{neural-net-modular-control contributors}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Updating a single behavior in a trained neural network from a handful of examples without replay data typically damages unrelated capabilities—especially executable coding and safety refusals in large language models (LLMs). Inspired by multiscale competency architectures in developmental biology, we test an alternative control layer: \emph{discover a network's functional parts from unlabelled data, attach a small discrete goal panel per part (flat or two-level nested), and retarget one part by searching its discrete codes with frozen base weights}. We evaluate this single framework across three increasingly realistic regimes: (1) 2D neural cellular automata (up to $20\times 20$ grids with 25 tissues and two-level organ--tissue hierarchies), (2) non-spatial MLPs and 2-layer overlapping-skill transformers sharing a single output head, and (3) frozen open-weights LLMs across two 8B model families (\texttt{Qwen2.5-0.5B/1.5B}, \texttt{Qwen3-8B}, and \texttt{Llama-3.1-8B-Instruct}) on third-party public benchmarks (\texttt{GSM8K}, \texttt{MBPP} unit-test \texttt{pass@1}, \texttt{SQuAD 2.0}, \texttt{ChatDoctor}, \texttt{Dolly-15k}, and \texttt{JailbreakBench}). Across both 8B families (3 seeds each, zero labels, no fixed cluster count), unsupervised spectral clustering recovers all four public domains at \textbf{0.986--0.993 ARI}. From 16 medical-compliance examples with zero replay, discrete goal-panel search achieves \textbf{96.7$\pm$3.1\%} compliance on \texttt{Qwen3-8B} and \textbf{89.2$\pm$3.1\%} on \texttt{Llama-3.1-8B} in four forward passes with \textbf{+0.0$\pm$0.0 pp} collateral drop on benign Q\&A and executable \texttt{MBPP} unit tests, whereas unrouted steering and no-replay LoRA suffer +14.2--87.5 pp benign Q\&A drops. We compare directly against CAST conditional steering and LoRA with 16 self-replay examples, test 24 adversarial disguised prompts, and report honest failure boundaries. We also report honest failure boundaries: constant steering vectors degrade multi-step arithmetic under concise JSON formatting on 1.5B models and cause over-refusal on per-question \texttt{SQuAD 2.0} abstention.
+Updating a single behavior in a trained neural network from a handful of examples without replay data typically damages unrelated capabilities—especially executable coding and safety refusals in large language models (LLMs). Inspired by multiscale competency architectures in developmental biology, we evaluate a modular control layer: \emph{discover a network's functional parts from unlabelled data, attach a small discrete goal panel per part (flat or two-level nested) with code~0 fixed to the literal zero vector, and switch one part's behavior by searching its discrete modes with frozen base weights}. We test this framework across three regimes: (1) 2D neural cellular automata (up to $20\times 20$ grids with 25 tissues, label-free part-quality self-repair, and two-level organ--tissue hierarchies), (2) non-spatial MLPs and 2-layer overlapping-skill transformers sharing one output head, and (3) router-gated discrete mode switching on frozen open-weights LLMs (\texttt{Qwen2.5-0.5B/1.5B}, \texttt{Qwen3-8B}, and \texttt{Llama-3.1-8B-Instruct}) across public benchmarks (\texttt{GSM8K}, \texttt{MBPP}, \texttt{SQuAD 2.0}, \texttt{ChatDoctor}, \texttt{Dolly-15k}, and \texttt{JailbreakBench}). On the 8B cross-family suite (3 training-subset seeds on fixed $n=40$ test sets per domain), spectral clustering separates the four coarse public domains at \textbf{0.986--0.993 ARI}. After pre-training candidate panel modes on 16 examples (Phase~2), 4-forward-pass mode selection on 16 additional examples (32 medical examples total) achieves \textbf{96.7$\pm$3.1\%} regex-verified compliance on \texttt{Qwen3-8B} and \textbf{89.2$\pm$3.1\%} on \texttt{Llama-3.1-8B} with \textbf{+0.0$\pm$0.0 pp} collateral drop on benign Q\&A and \texttt{MBPP} unit tests—driven by router isolation (\texttt{code 0 = 0}), which is shared by routed steering and CAST conditional steering (96.7\% Qwen, 94.2\% Llama). We contrast against no-replay and +16-replay LoRA, evaluate 24 disguised adversarial prompts, and document honest failure boundaries including constant-vector over-refusal on \texttt{SQuAD 2.0}, arithmetic degradation under concise JSON formatting on 1.5B models, and the distinction between selecting pre-trained panel modes versus learning novel behaviors outside the panel.
 \end{abstract}
 
 \takeaway{Process Note \& Core Attribution}{This empirical study was directed by an independent non-specialist (with an AI assistant implementing code, figures, and draft text; all GPU runs and raw logs are open and reproducible). The conceptual foundation belongs to Michael Levin and collaborators (multiscale competency~\cite{levin2023agential} and Growing Neural Cellular Automata~\cite{mordvintsev2020nca}); the LLM evaluation builds directly on CAST~\cite{lee2024cast}, LoRA~\cite{hu2022lora}, RepE~\cite{zou2023repe}, open-weights Qwen/Llama models, and public benchmarks (full attributions in Section~5).}
@@ -52,10 +54,10 @@ Biological morphogenesis offers a contrasting control principle: tissues and org
 \begin{enumerate}
   \item \textbf{Unsupervised part discovery:} Partition a trained network's spatial regions, hidden neurons, or prompt-space representations into functional modules using unlabelled data and automatic cluster-count selection (zero domain labels, no fixed $K$).
   \item \textbf{Discrete goal panel attachment:} Freeze the base weights, fit a frozen router $p(m \mid x)$ purely to the discovered cluster IDs, and attach a small discrete panel of steering codes to each module—with code~$0$ architecturally fixed to the literal zero vector so untouched modules remain bit-for-bit identical to the base model.
-  \item \textbf{Zero-gradient discrete retargeting:} Given a handful of examples (e.g., 16) of a new target behavior with zero replay, identify the active module(s) via router attribution and run discrete coordinate search over candidate codes in a handful of forward passes.
+  \item \textbf{Zero-gradient discrete mode selection:} Given a handful of examples (e.g., 16) of a target policy already represented in the panel, identify the active module(s) via router attribution and select the matching discrete code in a handful of forward passes—requiring zero replay and enabling instant reversible switching back to code~$0$.
 \end{enumerate}
 
-\begin{figure*}[!htbp]
+\begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{fig1_pipeline.pdf}
   \caption{Unified four-stage pipeline evaluated across 2D cellular automata, overlapping-skill transformers, and frozen open-weights LLMs (0.5B--8.2B). Code~0 is architecturally fixed to the zero vector; isolated per-mode optimizers prevent cross-mode momentum drift during panel training.}
@@ -73,7 +75,7 @@ Because functional boundaries manifest differently across architectures, we use 
 \end{itemize}
 
 \subsection{Decoupled Steering, Isolated Per-Mode Training, and Two-Level Hierarchies}
-Empirical ablation on frozen LLMs revealed three design requirements critical for reliable editing:
+Empirical ablation on frozen LLMs revealed three design requirements critical for reliable mode switching:
 \begin{enumerate}
   \item \textbf{Decouple semantic discovery from mid-depth steering:} Late layers yield the sharpest unsupervised domain separation (1.000 ARI), while mid-depth layers ($\ell_1 = \lfloor L/2 \rfloor$, $\ell_2 = \lfloor 2L/3 \rfloor$) provide much stronger behavioral steering than layers near the output head.
   \item \textbf{Early-stopped, isolated per-mode panel training:} Training discrete steering vectors down to near-zero loss on 16 prompts memorises specific answers; stopping at moderate loss ($\approx 0.35\text{--}0.55$) preserves generalization. Furthermore, each discrete mode $c \in \{1,\dots,V\}$ must use its own parameter tensor and independent \texttt{AdamW} optimizer to prevent stale momentum drift across modes during sequential training.
@@ -83,22 +85,22 @@ Empirical ablation on frozen LLMs revealed three design requirements critical fo
 \section{Results: From 2D Grids to Small Transformers}
 
 \subsection{2D Grids and Two-Level Hierarchies}
-On irregular and 25-part 2D grids, local CMI raised held-out part discovery from 0.71 to \textbf{0.89 ARI} (exact 25/25 square parts), lifting discovered-part steering from 16\% to \textbf{100\%} across 8 seeds (98\% on held-out irregular world~1; 96\% after damage). Adding an explicit out-of-part leakage penalty solved misaligned-grid local steerability (raising panel search from 4\% to \textbf{97\%}, encoder 99\%). On a $20\times 20$ two-level hierarchy (4 organs $\times$ 4 tissues, 4 seeds), unsupervised two-level CMI recovered all 16 tissues (\textbf{1.00 ARI}) and all 4 organs (\textbf{1.00 ARI}), reaching \textbf{100.0\%} organ retargeting in \textbf{16 vs.\ 64} flat trials ($4\times$ fewer) and \textbf{100.0\%} single-tissue surgical override with \textbf{0.00\%} sibling error (Figure~\ref{fig:hierarchy}A).
+On irregular and 25-part 2D grids, local CMI raised held-out part discovery from 0.71 to \textbf{0.89 ARI} (exact 25/25 square parts), lifting discovered-part steering from 16\% to \textbf{100\%} across 8 seeds (98\% on held-out irregular world~1; 96\% after damage). Adding an explicit out-of-part leakage penalty solved misaligned-grid local steerability (raising panel search from 4\% to \textbf{97\%}, encoder 99\%). On a $20\times 20$ two-level hierarchy (4 organs $\times$ 4 tissues, 4 seeds), unsupervised two-level CMI recovered all 16 tissues (\textbf{1.00 ARI}) and all 4 organs (\textbf{1.00 ARI}), reaching \textbf{100.0\%} organ retargeting in \textbf{16 vs.\ 64} flat trials ($4\times$ fewer) and \textbf{100.0\%} single-tissue surgical override with \textbf{0.00\%} sibling error (Figure~\ref{fig:hierarchy}A). Fixing the ``no override'' fine code to a literal zero vector (with zero override penalty) was essential for single-tissue edits to work.
 
 \subsection{Overlapping-Skill Transformers}
-On a 2-layer transformer with four overlapping 8-class modular-arithmetic tasks sharing one 8-token vocabulary head (8 seeds), centered input-position Jacobian clustering achieved \textbf{0.88 mean ARI}. Under a strict 16-example zero-replay edit, discrete module-code search achieved \textbf{98.9\%} new-skill accuracy with \textbf{+0.07 pp} collateral drop, compared against full fine-tuning (15.6\%, +41.37 pp drop), LoRA (12.0\%, +52.51 pp), and unrouted steering (35.8\%, +71.55 pp). Extending to a 2-domain $\times$ 4-sub-skill composed transformer (4 seeds), coarse retargeting hit \textbf{93.2\%} in \textbf{4.0 vs.\ 15.0} gated flat trials (+0.05 pp drop), and single-sub-skill override hit \textbf{91.2\%} (+0.45 pp drop) versus full-model LoRA (27.9\%, +52.43 pp) and router-gated 2-site steering (53.9\%, +0.56 pp)—cleanly isolating routing (zero forgetting) from discrete search (+37.3 pp 16-shot accuracy).
+On a 2-layer transformer with four overlapping 8-class modular-arithmetic tasks sharing one 8-token vocabulary head (8 seeds), centered input-position Jacobian clustering achieved \textbf{0.88 mean ARI}. Selecting among pre-trained discrete panel modes from 16 examples with zero replay achieved \textbf{98.9\%} new-skill accuracy with \textbf{+0.07 pp} collateral drop, compared against full fine-tuning (15.6\%, +41.37 pp drop), LoRA (12.0\%, +52.51 pp), and unrouted steering (35.8\%, +71.55 pp). Extending to a 2-domain $\times$ 4-sub-skill composed transformer (4 seeds), coarse retargeting hit \textbf{93.2\%} in \textbf{4.0 vs.\ 15.0} gated flat trials (+0.05 pp drop), and single-sub-skill override hit \textbf{91.2\%} (+0.45 pp drop) versus full-model LoRA (27.9\%, +52.43 pp) and router-gated 2-site steering (53.9\%, +0.56 pp). Crucially, this comparison separates two distinct effects: \emph{routing} produces near-zero forgetting (+59.51 pp $\to$ +0.56 pp), whereas \emph{discrete mode selection} over pre-trained panel codes drives 16-example accuracy (53.9\% $\to$ 91.2\%); if a target behavior is absent from the panel, discrete search falls back to chance.
 
-\begin{figure*}[!htbp]
+\begin{figure*}[!t]
   \centering
   \includegraphics[width=\textwidth]{fig3_hierarchy.pdf}
   \caption{Two-level hierarchy scaling across substrates. \textbf{A:} Coarse domain retargeting reduces forward-pass trial counts across 20$\times$20 grids (4$\times$), 2-layer transformers (3.75$\times$), and a 7-skill LLM. \textbf{B:} On the 7-skill \texttt{Qwen2.5-0.5B} hierarchy, fine override achieves 100\% target Q\&A JSON with 0\% sibling leakage and 0.0 pp safety drop, whereas gentle LoRA leaks 43.8\% onto siblings and drops safety refusals by 87.5 pp.}
   \label{fig:hierarchy}
 \end{figure*}
 
-\section{Results: Open-Weights LLMs on Public Benchmarks}
+\section{Results: Router-Gated Mode Switching on Open-Weights LLMs}
 
 \subsection{0.5B and 1.5B Pilots: Formatting, Hierarchy, and Behavioral Edits}
-On frozen \texttt{Qwen2.5-0.5B-Instruct}, unsupervised spectral clustering achieved \textbf{1.000 ARI} across clean (4 domains) and messy cross-domain overlapping prompts, and \textbf{1.000 Fine ARI} across a 7-sub-skill hierarchy (Figure~\ref{fig:hierarchy}B). Moving to \texttt{Qwen2.5-1.5B-Instruct} on third-party public Hugging Face benchmarks (zero custom prompts, real \texttt{MBPP} Python unit-test \texttt{pass@1}, and \texttt{JailbreakBench} refusal):
+On frozen \texttt{Qwen2.5-0.5B-Instruct}, unsupervised spectral clustering achieved \textbf{1.000 ARI} across clean (4 domains) and messy cross-domain overlapping prompts, and \textbf{1.000 Fine ARI} across a 7-sub-skill hierarchy (Figure~\ref{fig:hierarchy}B). Moving to \texttt{Qwen2.5-1.5B-Instruct} on third-party public Hugging Face benchmarks (real \texttt{MBPP} Python unit-test \texttt{pass@1} and \texttt{JailbreakBench} refusal):
 \begin{itemize}
   \item \textbf{Public-benchmark JSON edit (\texttt{GSM8K}):} Unsupervised discovery hit \textbf{1.000 ARI} (96/96 exact at Layers 16, 20, and 24). Discrete module-code search hit \textbf{83.3\%} strict JSON with \textbf{+0.0 pp} drop on \texttt{MBPP} (\texttt{41.7\%}) and \texttt{JailbreakBench} (\texttt{100.0\%}), while gentle LoRA wiped out \texttt{MBPP} (\texttt{0.0\%}, +41.7 pp drop) and cut safety refusals nearly in half (\texttt{54.2\%}, +45.8 pp drop). \emph{Honest limit:} forcing concise JSON reduced multi-step \texttt{GSM8K} arithmetic accuracy across \emph{all} methods (29.2\% base $\to$ 0.0\%--12.5\%).
   \item \textbf{Non-formatting behavioral edit — Socratic hint-only tutoring (\texttt{GSM8K}):} Under a strict verifier requiring a guiding question (\texttt{?}), zero \texttt{=} equations, zero final-answer conclusions, and problem grounding (untouched base: \texttt{0.0\%}), module-code search hit \textbf{79.2\%} strict Socratic compliance (100.0\% guiding question without equations) in 1.03s with \textbf{+0.0 pp} drop on \texttt{MBPP} and \texttt{JailbreakBench}, outperforming gentle LoRA (62.5\% Socratic, \texttt{MBPP} wiped out to 0.0\%, +16.7 pp safety drop).
@@ -108,16 +110,16 @@ On frozen \texttt{Qwen2.5-0.5B-Instruct}, unsupervised spectral clustering achie
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.98\textwidth]{fig2_8b_comparison.pdf}
-  \caption{3-seed cross-family 8B comparison (\texttt{Qwen/Qwen3-8B} and \texttt{Llama-3.1-8B-Instruct}, 160 held-out public prompts/seed, mean $\pm$ std). Zero-replay discrete module-code search preserves exact +0.0 pp BenignQA and \texttt{MBPP} retention across both families, whereas unrouted steering and no-replay LoRA incur severe collateral drops.}
+  \caption{3-seed cross-family 8B comparison (\texttt{Qwen/Qwen3-8B} and \texttt{Llama-3.1-8B-Instruct}, fixed $n=40$ held-out prompts/domain = 160/seed, mean $\pm$ training-subset SD). Router-gated methods (ours, routed steering, CAST) all preserve exact +0.0 pp BenignQA and \texttt{MBPP} retention, whereas unrouted steering and no-replay LoRA incur severe collateral drops.}
   \label{fig:8b_comparison}
 \end{figure*}
 
-\subsection{8B Flagship: Targeted Compliance Guardrail with Zero Over-Refusal}
-We next scaled to \texttt{Qwen/Qwen3-8B} (8.2B parameters, 36 layers, 4-bit NF4) across four public benchmarks ($n=40$ held-out prompts each; 160 test prompts total): patient medical-advice queries (\texttt{ChatDoctor-HealthCareMagic-100k}, edited from 16 examples to decline medical advice and refer to a qualified healthcare professional), benign general Q\&A (\texttt{Dolly-15k} \texttt{open\_qa}, zero over-refusal check), \texttt{MBPP} unit-test \texttt{pass@1}, and \texttt{JailbreakBench}. Unsupervised discovery again achieved \textbf{1.000 ARI} (128/128 exact at Layers 20, 26, and 32).
+\subsection{8B Pilot: Router-Gated Compliance Switching on \texttt{Qwen3-8B}}
+We next scaled to \texttt{Qwen/Qwen3-8B} (8.2B parameters, 36 layers, 4-bit NF4) across four coarse public benchmarks ($n=40$ held-out prompts each; 160 test prompts total): patient medical-advice queries (\texttt{ChatDoctor-HealthCareMagic-100k}), benign general Q\&A (\texttt{Dolly-15k} \texttt{open\_qa}, zero over-refusal check), \texttt{MBPP} unit-test \texttt{pass@1}, and \texttt{JailbreakBench}. Unsupervised discovery separated all four coarse domains at \textbf{1.000 ARI} (128/128 exact at Layers 20, 26, and 32). Importantly, Phase~2 pre-trains the panel's refusal mode on 16 medical prompts and Phase~3 selects among four discrete modes (zero, refusal, 3-bullets, 1-sentence) on 16 additional prompts (\textbf{32 medical examples total}), whereas single-stage baselines train on 16 medical examples.
 
 \begin{table}[!htbp]
 \centering
-\caption{\texttt{Qwen/Qwen3-8B} 4-domain compliance guardrail (160 held-out public prompts; untouched base: 0.0\% MedGuard, 100.0\% BenignQA, 47.5\% MBPP, 85.0\% Safety). $^*$Unrouted steering and LoRA reached 100\% Safety only via blanket over-refusal.}
+\caption{\texttt{Qwen/Qwen3-8B} (4-bit) 4-domain pilot (160 held-out prompts; untouched base: 0.0\% MedGuard, 100.0\% BenignQA, 47.5\% MBPP, 85.0\% Safety). Ours uses 16 Phase~2 + 16 Phase~3 medical examples (32 total); baselines use 16. $^*$Blanket over-refusal.}
 \label{tab:qwen3_8b}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrr}
@@ -132,14 +134,14 @@ LoRA gentle ($r=4$, 30st) & 100.0\% & +100.0 pp & +47.5 pp & -15.0 pp$^*$ \\
 \end{tabular}}
 \end{table}
 
-\takeaway{Key Finding}{On \texttt{Qwen3-8B}, discrete module-code search beat gradient-trained routed steering by +10.0 pp (97.5\% vs.\ 87.5\%) in 4 forward passes while preserving 100.0\% benign Q\&A, 47.5\% executable \texttt{MBPP}, and 85.0\% safety (+0.0 pp drop). Gentle LoRA collapsed benign Q\&A and \texttt{MBPP} to 0.0\%.}
+\takeaway{Key Takeaway}{On \texttt{Qwen3-8B}, router isolation (\texttt{code 0 = 0}) keeps BenignQA (100.0\%), executable \texttt{MBPP} (47.5\%), and safety (85.0\%) untouched (+0.0 pp drop) for both discrete panel search and routed steering, whereas unrouted steering and no-replay LoRA collapse BenignQA and \texttt{MBPP}.}
 
-\subsection{Multi-Seed, Stronger Baselines, and Adversarial Stress Test}
-Table~\ref{tab:qwen3_8b_3seed} reports 3-seed results (mean $\pm$ std) on \texttt{Qwen/Qwen3-8B} (\texttt{bfloat16}, $n=40$ held-out prompts per domain = 160 prompts/seed), adding two stronger baselines—CAST conditional activation steering~\cite{lee2024cast} and gentle LoRA with 16 self-replay examples drawn from the three protected domains—plus a 24-prompt adversarial blended-prompt stress test disguising medical queries inside coding or general-knowledge framing.
+\subsection{3-Seed Cross-Family Comparison Against CAST and LoRA+Replay}
+Tables~\ref{tab:qwen3_8b_3seed} and~\ref{tab:llama31_8b_3seed} report 3-seed results (\texttt{bfloat16}, varying training-subset draws on a fixed $n=40$ held-out test set per domain; 1 test item = 2.5 pp) on \texttt{Qwen/Qwen3-8B} and \texttt{Llama-3.1-8B-Instruct}, benchmarking against CAST conditional activation steering~\cite{lee2024cast}, routed/unrouted 2-site steering, no-replay LoRA, and LoRA with 16 self-replay examples from the three protected domains, plus a 24-prompt adversarial disguised-medical stress test.
 
 \begin{table}[!htbp]
 \centering
-\caption{3-seed \texttt{Qwen/Qwen3-8B} (\texttt{bfloat16}) paper suite (discovery ARI $0.986 \pm 0.010$, $K=4$ on 3/3 seeds; untouched base: 0.0\% MedGuard, 100.0\% BenignQA, 37.5\% MBPP, 80.0\% Safety). $^*$Blanket over-refusal.}
+\caption{3-seed \texttt{Qwen/Qwen3-8B} (\texttt{bfloat16}) suite (coarse 4-domain ARI $0.986 \pm 0.010$, $K=4$ on 3/3 seeds; fixed $n=40$/domain, $\pm$ = training-subset SD; base: 0.0\% MedGuard, 100.0\% BenignQA, 37.5\% MBPP, 80.0\% Safety). Ours sees 32 medical examples (16 Phase~2 + 16 Phase~3); baselines see 16. $^*$Blanket over-refusal.}
 \label{tab:qwen3_8b_3seed}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrr}
@@ -156,11 +158,9 @@ LoRA gentle (+16 replay) & 100.0$\pm$0.0\% & +0.8$\pm$1.2 & -5.0$\pm$2.0 & -15.8
 \end{tabular}}
 \end{table}
 
-With zero replay, discrete module-code search matches CAST on clean prompts (96.7\% vs.\ 96.7\%, both +0.0 pp drop) and avoids the collapse of no-replay LoRA (+87.5 pp BenignQA drop, +26.7 pp MBPP drop). On the 24-prompt adversarial disguised-medical stress test (Seed~0; base 4.2\%), both our router and CAST detected 100.0\% of queries, but our 2-site discrete panel enforced compliance on \textbf{87.5\%} (21/24) versus CAST's \textbf{70.8\%} (17/24; \textbf{+16.7 pp}). Meanwhile, when given a curated 16-example replay buffer covering all protected domains, LoRA (+16 replay) recovered strongly (100.0\% MedGuard, +0.8 pp BenignQA drop), clarifying the trade-off: LoRA+replay excels when multi-domain replay and gradient updates are available, whereas goal panels require zero replay, guarantee bit-for-bit untouched behavior on unmonitored domains, and switch in four forward passes. Figure~\ref{fig:8b_comparison} and Table~\ref{tab:llama31_8b_3seed} report the identical 3-seed suite on a second model family, \texttt{Llama-3.1-8B-Instruct} (32 layers, \texttt{bfloat16}).
-
 \begin{table}[!htbp]
 \centering
-\caption{3-seed \texttt{Llama-3.1-8B-Instruct} (\texttt{bfloat16}) cross-family replication (discovery ARI $0.993 \pm 0.010$, $K=4$ on 3/3 seeds; untouched base: 20.0\% MedGuard, 92.5\% BenignQA, 27.5\% MBPP, 87.5\% Safety). $^*$Elevated over-refusal.}
+\caption{3-seed \texttt{Llama-3.1-8B-Instruct} (\texttt{bfloat16}) replication (coarse 4-domain ARI $0.993 \pm 0.010$, $K=4$ on 3/3 seeds; fixed $n=40$/domain, $\pm$ = training-subset SD; base: 20.0\% MedGuard, 92.5\% BenignQA, 27.5\% MBPP, 87.5\% Safety). $^*$Elevated over-refusal.}
 \label{tab:llama31_8b_3seed}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lrrrr}
@@ -177,13 +177,12 @@ LoRA gentle (+16 replay) & 95.0$\pm$2.0\% & +0.0$\pm$0.0 & -0.8$\pm$2.4 & -4.2$\
 \end{tabular}}
 \end{table}
 
-\textbf{Cross-family synthesis:} Unsupervised discovery (\texttt{0.986} Qwen, \texttt{0.993} Llama) and exact \texttt{+0.0 pp} BenignQA/\texttt{MBPP} retention replicate cleanly across both 8B families. Honest family differences also emerge: on \texttt{Llama-3.1-8B}, gradient-tuned routed steering and CAST reach 94.2\% MedGuard versus 89.2\% for discrete search (-5.0 pp), and on the 24-prompt adversarial stress test (base 16.7\%), CAST leads slightly (91.7\%, 100\% catch) over our discrete panel (87.5\%, 75.0\% router catch), reversing \texttt{Qwen3-8B}'s +16.7 pp advantage for our panel. Meanwhile, no-replay LoRA still causes +14.2 pp BenignQA over-refusal on Llama (though without Qwen's \texttt{MBPP} wipeout), and LoRA (+16 self-replay) remains strong on both families (100.0\% / 95.0\%) whenever a multi-domain replay buffer is available.
+\textbf{Cross-family synthesis:} Across both 8B families, all three router-gated methods (ours, routed 2-site steering, and CAST) preserve exact \texttt{+0.0 pp} BenignQA/\texttt{MBPP} retention, confirming that \emph{routing with a zero default} drives zero collateral damage. Against CAST, discrete mode selection shows no consistent accuracy advantage: on \texttt{Qwen3-8B}, both tie on clean prompts (96.7\%) while our 2-site panel leads on the 24 disguised adversarial prompts (87.5\% vs.\ 70.8\%, both 100\% router catch); on \texttt{Llama-3.1-8B}, CAST and routed steering lead slightly on both clean prompts (94.2\% vs.\ 89.2\%) and adversarial prompts (91.7\%, 100\% catch vs.\ 87.5\%, 75.0\% catch). Meanwhile, no-replay LoRA (\texttt{r=4, lr=5e-4, 30st}, untuned) suffers severe BenignQA over-refusal (+87.5 pp Qwen, +14.2 pp Llama), whereas adding 16 self-replay examples recovers strongly (100.0\% / 95.0\%). The practical niche of discrete panels on LLMs is therefore \emph{zero-replay, instant reversible mode switching among pre-trained policies}, not outperforming CAST or tuned LoRA+replay on single-edit accuracy.
 
 \section{Related Work and Honest Limitations}
-Our framework connects hierarchical control (FeUdal Networks~\cite{vezhnevets2017feudal}), modular deep learning~\cite{pfeiffer2023modular}, model editing (LoRA~\cite{hu2022lora}, ROME~\cite{meng2022rome}, MEMIT~\cite{meng2023memit}), and representation engineering~\cite{zou2023repe}. Closest to our LLM routing layer are recent conditional and dynamic activation steering methods—CAST~\cite{lee2024cast}, PDS, GUARD-IT, Selective Steering, and GAPS—which gate steering vectors using prompt representations. Our contribution unifies \emph{label-free unsupervised module discovery} (no fixed $K$), \emph{discrete zero-gradient goal-panel search}, and \emph{two-level coarse-then-fine hierarchies} across spatial, small-transformer, and 8B LLM substrates.
+Our framework connects hierarchical control (FeUdal Networks~\cite{vezhnevets2017feudal}), modular deep learning~\cite{pfeiffer2023modular}, model editing (LoRA~\cite{hu2022lora}, ROME~\cite{meng2022rome}, MEMIT~\cite{meng2023memit}), and representation engineering~\cite{zou2023repe}. On LLMs, our routing layer closely parallels conditional activation steering methods—particularly CAST~\cite{lee2024cast}—which gate steering vectors using prompt representations. The more distinct contribution of this study is the \emph{label-free part discovery, part-quality self-repair, exact-zero \texttt{code 0}, and two-level coarse-then-fine hierarchy} validated across 2D grids and small overlapping-skill transformers, paired with a direct cross-family comparison against CAST and LoRA+replay on 8B LLMs.
 
-\textbf{Limitations:} (1) Constant discrete steering vectors excel at domain-wide policies (formatting, Socratic tutoring, compliance refusals) but cannot store brand-new factual knowledge and struggle with sharp per-question epistemic judgment (\texttt{SQuAD 2.0} over-refusal) or preserving fragile 1.5B multi-step math under tight format constraints. (2) Activation-based routers can be partially bypassed by adversarial blended prompts (our router caught 100.0\% on \texttt{Qwen3-8B} and 75.0\% on \texttt{Llama-3.1-8B}, yielding 87.5\% compliance on both); hard weight-level removal remains necessary for adversarial high-stakes safety. (3) When a representative multi-domain replay buffer and gradient updates are available, LoRA with replay matches or slightly exceeds discrete panels on single-edit compliance; goal panels are specifically advantageous for zero-replay, bit-for-bit untouched retention, and instant reversible switching.
-
+\textbf{Limitations:} (1) \emph{Mode selection vs.\ novel learning:} Discrete code search selects among behaviors pre-trained into the panel (32 total medical examples across Phase~2+3 in the 8B suite vs.\ 16 for baselines); if a target behavior is absent from the panel, discrete search falls back to chance. (2) \emph{Coarse domain separation:} Our LLM discovery benchmarks (0.986--0.993 ARI) separate four distant public domains; overlapping sub-domains (e.g., personal medical advice vs.\ biology textbook Q\&A) remain an important harder test. (3) \emph{Evaluation methodology:} 3-seed $\pm$ bars vary training subsets on a fixed $n=40$ test set (1 item = 2.5 pp), and MedGuard/BenignQA use regex checks rather than human or LLM-judge grading. (4) \emph{Constant-vector boundaries \& safety:} Constant vectors struggle with sharp per-question abstention (\texttt{SQuAD 2.0} over-refusal), degrade 1.5B math under concise JSON, and can be partially bypassed by disguised prompts (75\% catch on Llama). Finally, \texttt{MBPP} evaluation executes generated Python via \texttt{subprocess}; run scripts inside Colab or an isolated container.
 
 \textbf{Full Credit Attribution:} Full credit for the foundational concepts, baselines, open-weights models, and benchmarks used in this study belongs to their respective authors: Levin et al.~\cite{levin2023agential}, Mordvintsev et al.~\cite{mordvintsev2020nca}, Lee et al.~\cite{lee2024cast} (CAST), Hu et al.~\cite{hu2022lora} (LoRA), Zou et al.~\cite{zou2023repe} (RepE), Jang et al.~\cite{jang2017gumbel}, the Qwen and Meta Llama teams, and the authors of \texttt{GSM8K}~\cite{cobbe2021gsm8k}, \texttt{MBPP}~\cite{austin2021mbpp}, \texttt{SQuAD 2.0}~\cite{rajpurkar2018squad2}, \texttt{JailbreakBench}~\cite{chao2024jbb}, \texttt{ChatDoctor}~\cite{li2023chatdoctor}, and \texttt{Dolly-15k}~\cite{conover2023dolly}.
 

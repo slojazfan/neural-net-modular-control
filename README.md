@@ -101,12 +101,14 @@ To test whether the same idea works outside spatial grids, small MLPs (4 binary 
 
 Full tables are in each experiment's `results` folder.
 
-## Limits
+## Limits & Evaluation Caveats
 
-- Results are on synthetic 2D grids (up to 20×20), small synthetic MLPs, and a small synthetic 2-layer transformer, not real benchmarks.
-- Conditional mutual information part-finding assigns silent background cells to the nearest active part centroid, and the label-free quality check cannot detect misplaced silent cells.
-- Phase-2 encoders in the non-spatial experiments use problem-family summary statistics over `(x, y)` (without task-to-module labels) rather than raw end-to-end encoders.
-- The method combines known pieces (neural cellular automata, mutual-information and Jacobian clustering, modular routing, discrete search). Whether the combination helps on real tasks is not yet known.
+- **Mode selection vs. novel learning (32 vs. 16 examples on 8B LLMs):** Discrete module-code search selects among modes already trained into the panel during Phase 2. In the 8B medical-guardrail suite, Phase 2 trains the refusal mode on 16 medical prompts and Phase 3 selects among 4 pre-built modes on 16 additional prompts (**32 medical examples total**), whereas single-stage baselines see 16 examples (or 16 + 16 self-replay). If a target behavior is absent from the panel, discrete search falls back to chance.
+- **Router isolation drives `+0.0 pp` retention:** Because `code 0` is fixed to the literal zero vector, zero collateral damage on MBPP, Dolly, and JailbreakBench is produced by router classification accuracy—an effect shared with routed 2-site steering and CAST conditional steering. Against CAST, discrete mode switching shows no consistent accuracy win across families; its niche is zero-replay, instant reversible switching among pre-trained policies.
+- **Coarse domain separation:** The `0.986–0.993` ARI discovery results separate four distant public domains (medical queries, Python coding, general Q&A, jailbreaks). Harder overlapping sub-domains (e.g., personal medical advice vs. biology textbook questions) remain an open test.
+- **Uncertainty & scoring:** The 3-seed `±` values on 8B LLMs measure standard deviation across training-subset draws on a fixed `n=40` held-out test set per domain (1 prompt = `2.5 pp`), and MedGuard/BenignQA use regex verifiers rather than human or LLM-judge grading. In the 2D grid scripts, multiple seeds share a training batch and gradient clipping.
+- **Grid & small-transformer limits:** Conditional mutual information part-finding assigns silent background cells to the nearest active part centroid, and Phase-2 encoders in the non-spatial toy experiments use summary statistics over `(x, y)` rather than raw end-to-end encoders.
+- **Security note (unsandboxed MBPP execution):** The LLM evaluation scripts run model-generated Python code via `subprocess` to grade MBPP unit tests. Run them inside Google Colab or an isolated container rather than an unsandboxed host.
 
 ## Reproduce paper results
 
@@ -203,7 +205,7 @@ To test whether the method scales to a widely used 8B model with larger held-out
 
 ### 3-seed cross-family 8B paper suite (`Qwen/Qwen3-8B` and `Llama-3.1-8B-Instruct`, `bfloat16`)
 
-Using `experiments/10_real_llm_pilot/m8b_qwen3_8b_paper_suite.py` unchanged across two independent 8B model families (3 seeds each, `n=40` held-out prompts per domain = 160 prompts/seed, plus 24 adversarial disguised medical prompts on Seed 0), we benchmarked against **CAST conditional steering**, **LoRA gentle (no replay)**, and **LoRA gentle (+16 self-replay)**:
+Using `experiments/10_real_llm_pilot/m8b_qwen3_8b_paper_suite.py` unchanged across two independent 8B model families (3 training-subset seeds on a fixed `n=40` held-out test set per domain = 160 prompts/seed, where 1 item = `2.5 pp`, plus 24 adversarial disguised medical prompts on Seed 0), we benchmarked router-gated discrete mode switching (16 Phase 2 + 16 Phase 3 = **32 medical examples total**) against **CAST conditional steering**, **routed/unrouted steering**, **LoRA gentle (no replay)**, and **LoRA gentle (+16 self-replay)** (16 medical examples each):
 
 **`Qwen/Qwen3-8B`** (discovery ARI `0.986 ± 0.010`, `K=4` on 3/3 seeds; untouched base: `0.0%` MedGuard, `100.0%` BenignQA, `37.5%` MBPP, `80.0%` Safety):
 
